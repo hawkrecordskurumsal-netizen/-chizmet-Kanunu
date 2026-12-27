@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Askeri Mevzuat Soru Bankası</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Mobil uyumlu dokunma iyileştirmeleri ve yumuşak geçişler */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overscroll-behavior-y: none;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Özel scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Üst Başlık (Header) -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-slate-800 flex items-center justify-center text-white shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-base leading-tight tracking-tight">Askeri Mevzuat</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Soru Bankası • Kişisel Sürüm</p>
+                </div>
+            </div>
+
+            <!-- Tema Değiştirme Butonu -->
+            <button id="themeToggle" onclick="toggleTheme()" aria-label="Temayı Değiştir" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                <!-- Güneş İkonu (Dark mode'da görünür) -->
+                <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <!-- Ay İkonu (Light mode'da görünür) -->
+                <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+        </div>
+        <!-- Quiz İlerleme Çubuğu (Sadece Quiz ekranında görünür) -->
+        <div id="headerProgressContainer" class="hidden w-full bg-slate-200 dark:bg-slate-800 h-1.5">
+            <div id="headerProgressBar" class="bg-indigo-500 h-1.5 transition-all duration-300 ease-out" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-6 flex flex-col">
+
+        <!-- 1. ANA EKRAN (DASHBOARD) -->
+        <section id="homeScreen" class="fade-in flex flex-col gap-6">
+            <!-- Karşılama & Özet Kartı -->
+            <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
+                <div class="relative z-10">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-xs font-medium mb-3 backdrop-blur-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        Bölüm 1 Aktif
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-bold tracking-tight mb-1">211 Sayılı TSK İç Hizmet Kanunu</h2>
+                    <p class="text-indigo-100 text-sm mb-5">ve TSK İç Hizmet Yönetmeliği • 50 Özgün Soru</p>
+
+                    <!-- İstatistikler -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
+                            <div id="statCorrect" class="text-xl sm:text-2xl font-bold text-emerald-300">0</div>
+                            <div class="text-[11px] text-indigo-100 uppercase tracking-wider font-medium mt-0.5">Doğru</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
+                            <div id="statWrong" class="text-xl sm:text-2xl font-bold text-rose-300">0</div>
+                            <div class="text-[11px] text-indigo-100 uppercase tracking-wider font-medium mt-0.5">Yanlış</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
+                            <div id="statRemaining" class="text-xl sm:text-2xl font-bold text-white">50</div>
+                            <div class="text-[11px] text-indigo-100 uppercase tracking-wider font-medium mt-0.5">Kalan</div>
+                        </div>
+                    </div>
+
+                    <!-- Genel Tamamlanma Çubuğu -->
+                    <div class="mt-5">
+                        <div class="flex justify-between text-xs text-indigo-100 mb-1.5 font-medium">
+                            <span>Genel İlerleme</span>
+                            <span id="statPercent">%0</span>
+                        </div>
+                        <div class="w-full bg-white/20 rounded-full h-2 overflow-hidden">
+                            <div id="homeProgressBar" class="bg-emerald-400 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Çalışma Modları -->
+            <div class="flex flex-col gap-3">
+                <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1">Çalışma Modları</h3>
+
+                <button onclick="startQuiz('sequential')" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 rounded-2xl p-4 flex items-center justify-between shadow-sm transition-all active:scale-[0.98]">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <div class="font-bold text-slate-900 dark:text-white">Sırayla Çöz (1-50)</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tüm soruları sırasıyla takip et</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+
+                <button onclick="startQuiz('random')" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 rounded-2xl p-4 flex items-center justify-between shadow-sm transition-all active:scale-[0.98]">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <div class="font-bold text-slate-900 dark:text-white">Karışık Çöz</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Soruları rastgele sırayla test et</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+
+                <button id="wrongModeBtn" onclick="startQuiz('wrong')" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-rose-500 dark:hover:border-rose-500 rounded-2xl p-4 flex items-center justify-between shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                Yanlışlarımı Çöz
+                                <span id="wrongBadgeCount" class="text-xs px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 font-semibold">0</span>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Hata yaptığın soruları tekrar pekiştir</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+
+                <!-- İlerlemeyi Sıfırla -->
+                <button onclick="openResetModal()" class="mt-1 w-full py-3 px-4 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    İlerlemeyi ve İstatistikleri Sıfırla
+                </button>
+            </div>
+
+            <!-- Gelecek Dersler Bilgi Notu -->
+            <div class="mt-2 bg-slate-100 dark:bg-slate-900/60 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-4 flex items-start gap-3">
+                <div class="p-2 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Yeni Ders Ekleme</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                        Yeni Word dosyalarınızı sohbete yükleyerek bu uygulamaya Bölüm 2, Bölüm 3 gibi yeni dersler ve yüzlerce soru ekletebilirsiniz.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. QUIZ EKRANI -->
+        <section id="quizScreen" class="hidden flex-1 flex flex-col">
+            <!-- Üst Bilgi Satırı -->
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="goHome()" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors py-1.5 px-2 -ml-2 rounded-lg hover:bg-slate-200/50 dark:hover:bg-slate-800/50">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    Ana Ekran
+                </button>
+                <div class="flex items-center gap-2">
+                    <span id="modeBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Sırayla</span>
+                    <span id="questionCounter" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">Soru 1 / 50</span>
+                </div>
+            </div>
+
+            <!-- Soru Kartı -->
+            <div id="questionCard" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm fade-in">
+                <p id="questionText" class="text-base sm:text-lg font-semibold leading-relaxed text-slate-900 dark:text-slate-100"></p>
+            </div>
+
+            <!-- Şıklar -->
+            <div id="optionsContainer" class="flex flex-col gap-3 mt-4">
+                <!-- JS ile dinamik oluşturulacak -->
+            </div>
+
+            <!-- İpucu / Mevzuat Dayanağı Kutusu -->
+            <div id="explanationBox" class="hidden mt-4 rounded-2xl p-4 border fade-in">
+                <div class="flex items-start gap-3">
+                    <div id="explanationIcon" class="shrink-0 mt-0.5"></div>
+                    <div>
+                        <div id="explanationTitle" class="text-sm font-bold mb-1"></div>
+                        <p id="explanationText" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alt Gezinme Butonları -->
+            <div class="mt-auto pt-6 pb-2 flex items-center gap-3">
+                <button id="prevBtn" onclick="prevQuestion()" class="flex-1 py-3.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    Önceki
+                </button>
+                <button id="nextBtn" onclick="nextQuestion()" class="flex-[2] py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                    <span id="nextBtnText">Sonraki Soru</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. SONUÇ EKRANI -->
+        <section id="resultScreen" class="hidden fade-in flex-1 flex flex-col items-center justify-center text-center py-6">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 w-full max-w-md shadow-lg">
+                <div id="resultIconContainer" class="w-20 h-20 mx-auto rounded-2xl bg-indigo-100 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-5">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">Oturum Tamamlandı!</h2>
+                <p id="resultSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mb-6">Harika bir çalışma çıkardın.</p>
+
+                <div class="text-5xl font-black text-indigo-600 dark:text-indigo-400 mb-6" id="resultPercent">%0</div>
+
+                <div class="grid grid-cols-2 gap-3 mb-8">
+                    <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 rounded-2xl p-4">
+                        <div id="resultCorrect" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">0</div>
+                        <div class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 mt-1">Doğru Cevap</div>
+                    </div>
+                    <div class="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-2xl p-4">
+                        <div id="resultWrong" class="text-2xl font-bold text-rose-600 dark:text-rose-400">0</div>
+                        <div class="text-xs font-semibold text-rose-700 dark:text-rose-300 mt-1">Yanlış Cevap</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <button id="retryWrongBtn" onclick="startQuiz('wrong')" class="w-full py-3.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-colors hidden">
+                        Yanlışları Tekrar Çöz
+                    </button>
+                    <button onclick="goHome()" class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors">
+                        Ana Ekrana Dön
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Özel Onay Kutusu (alert/confirm yerine) -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-sm shadow-2xl fade-in">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">İlerlemeyi Sıfırla</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+                Tüm doğru/yanlış kayıtların ve yanlışlar listen silinecek. Bu işlem geri alınamaz. Emin misin?
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    Vazgeç
+                </button>
+                <button onclick="confirmReset()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-colors">
+                    Sıfırla
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1- İç Hizmet Kanunu (50 Özgün Soru, Cevapları ve Madde Açıklamaları)
+        const questionsData = [
+            {
+                id: 1,
+                question: "211 sayılı TSK İç Hizmet Kanunu’na göre; 'Tüzükler, kararnameler, yönetmelikler, talimnamelerin ve talimatların hükümleri' aşağıdakilerden hangisi ile tanımlanır?",
+                options: {
+                    A: "Hizmet",
+                    B: "Vazife",
+                    C: "Nizam",
+                    D: "Emir",
+                    E: "Disiplin"
+                },
+                answer: "C",
+                explanation: "211 sayılı Kanun Madde 5’e göre; tüzükler, kararnameler, yönetmelikler, talimnamelerin ve talimatların hükümlerine 'Nizam' denir."
+            },
+            {
+                id: 2,
+                question: "211 sayılı TSK İç Hizmet Kanunu’na göre 'Hizmet' kavramının tam tanımı aşağıdakilerden hangisidir?",
+                options: {
+                    A: "Hizmetin icabettirdiği şeyi yapmak ve menettiği şeyi yapmamaktır.",
+                    B: "Kanunlarla nizamlarda yapılması veyahut yapılmaması yazılmış olan hususlarla, amir tarafından yazı veya sözle emredilen veya yasak edilen işlerdir.",
+                    C: "Hizmete ait bir talep veya yasağın sözle, yazı ile ve sair suretle ifadesidir.",
+                    D: "Kanunlara, nizamlara ve amirlere mutlak bir itaat ve astının ve üstünün hukukuna riayet demektir.",
+                    E: "Taktik ve idari birlikleri kapsayan teşkildir."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 6'ya göre Hizmet; kanunlarla nizamlarda yapılması veyahut yapılmaması yazılmış olan hususlarla, amir tarafından yazı veya sözle emredilen veya yasak edilen işlerdir. (A şıkkı Vazife, C şıkkı Emir, D şıkkı Disiplin tanımıdır.)"
+            },
+            {
+                id: 3,
+                question: "211 sayılı Kanun’a göre aşağıdakilerden hangisi 'Üst Subay' rütbeleri arasında yer almaz?",
+                options: {
+                    A: "Binbaşı",
+                    B: "Yarbay",
+                    C: "Albay",
+                    D: "Yüzbaşı",
+                    E: "Deniz Yarbay"
+                },
+                answer: "D",
+                explanation: "Kanun Madde 3'e göre Binbaşı, Yarbay ve Albay rütbeleri 'Üst Subaylar' sınıfındadır. Yüzbaşı ise subay rütbesi olup üst subay değildir."
+            },
+            {
+                id: 4,
+                question: "TSK İç Hizmet Kanunu’na göre 'Askerliğin temeli' olarak nitelendirilen kavram aşağıdakilerden hangisidir?",
+                options: {
+                    A: "İtaat",
+                    B: "Sadakat",
+                    C: "Disiplin",
+                    D: "Vazife",
+                    E: "Cesaret"
+                },
+                answer: "C",
+                explanation: "Kanun Madde 13’e göre; 'Disiplin: Kanunlara, nizamlara ve amirlere mutlak bir itaat ve astının ve üstünün hukukuna riayet demektir. Askerliğin temeli disiplindir.'"
+            },
+            {
+                id: 5,
+                question: "211 sayılı Kanun’a göre 'Kıta' terimi aşağıdakilerden hangisini ifade eder?",
+                options: {
+                    A: "Görev ve hizmet yönünden birleşen, fakat idari yönden ayrı olan birlikleri",
+                    B: "Taktik ve idari birlikleri kapsayan teşkili",
+                    C: "Sadece muharip sınıf birliklerini",
+                    D: "Karargâh ve kurumları",
+                    E: "Garnizon sınırları içindeki tüm askeri binaları"
+                },
+                answer: "B",
+                explanation: "Kanun Madde 11’e göre; 'Taktik ve idari birlikleri kapsayan teşkile kıta denir.' Görev ve hizmet yönünden birleşen birliklere ise 'Karargâh' veya 'Askeri Kurum' denir."
+            },
+            {
+                id: 6,
+                question: "Amir ve üst kavramları ile ilgili aşağıdakilerden hangisi yanlıştır?",
+                options: {
+                    A: "Amir, makam ve memuriyet itibarıyla emretmek salahiyetini haiz kimsedir.",
+                    B: "Üst, rütbe veya kıdem büyüklüğünü gösterir.",
+                    C: "Her üst aynı zamanda astının amiridir.",
+                    D: "Ast, amirin veya üstün rütbe veya kıdemce aşağısında bulunan kimsedir.",
+                    E: "Kıdem, belli bir rütbeye nasıp tarihinden itibaren o rütbede bulunanlar arasındaki öncelik sırasıdır."
+                },
+                answer: "C",
+                explanation: "Kanun Madde 9 ve 10 uyarınca; her amir aynı zamanda üsttür ancak her üst (aynı birlik/makamda emretme yetkisi yoksa) her astın doğrudan amiri değildir."
+            },
+            {
+                id: 7,
+                question: "Astın vazifelerini düzenleyen 211 sayılı Kanun Madde 14’e göre aşağıdakilerden hangisi astın yükümlülüklerinden biri değildir?",
+                options: {
+                    A: "Amire ve üste umumi adap ve askeri usullere uygun tam bir hürmet göstermek",
+                    B: "Amirlerine mutlak surette itaat etmek",
+                    C: "Kanun ve nizamlarda gösterilen hallerde de amire itaat etmek",
+                    D: "Vazifeyi zamanında ve tam olarak yapmak",
+                    E: "Emri kendi inisiyatifiyle değiştirerek uygulamak"
+                },
+                answer: "E",
+                explanation: "Kanun Madde 14'e göre ast, emri hiçbir surette değiştiremez; tam ve zamanında yapmakla mükelleftir."
+            },
+            {
+                id: 8,
+                question: "Amirin vazifelerini düzenleyen Madde 16’ya göre amir, maiyetine hangi tür emirleri veremez?",
+                options: {
+                    A: "Hizmete müteallik emirleri",
+                    B: "Yazılı emirleri",
+                    C: "Kanun ve nizamlara aykırı emirleri",
+                    D: "Sözlü emirleri",
+                    E: "Acele hallerde verilen emirleri"
+                },
+                answer: "C",
+                explanation: "Madde 16'ya göre amir, maiyetine hizmete müteallik emirler verir; kanun ve nizamlara aykırı emir veremez."
+            },
+            {
+                id: 9,
+                question: "211 sayılı Kanun’a göre bir emrin yapılmasından doğacak mesuliyet kime aittir?",
+                options: {
+                    A: "Daima emri yerine getiren asta",
+                    B: "Emri veren amire",
+                    C: "Nöbetçi amirine",
+                    D: "Birlik komutanına",
+                    E: "Emri tebliğ eden personele"
+                },
+                answer: "B",
+                explanation: "Kanun Madde 17 ve İç Hizmet Yönetmeliği gereğince; emrin yapılmasından doğacak mesuliyet esas itibarıyla emri veren amire aittir. (Ancak konusu suç teşkil eden emir yerine getirilmez, getirilirse ast da sorumlu olur.)"
+            },
+            {
+                id: 10,
+                question: "TSK İç Hizmet Yönetmeliği’ne göre ast, aldığı bir emri kanun ve nizama uygun bulmazsa nasıl hareket etmelidir?",
+                options: {
+                    A: "Emri derhal reddeder ve yapmaz.",
+                    B: "Askeri Ceza Kanunu Md. 41/b kapsamına giren (suç teşkil eden) haller hariç, emri yapar ve ondan sonra şikayet eder.",
+                    C: "Üst komutanlıktan yazılı onay gelene kadar bekler.",
+                    D: "Emri kendi yorumuna göre düzelterek uygular.",
+                    E: "Önce şikayet dilekçesi verir, sonuçlanınca emri yapar."
+                },
+                answer: "B",
+                explanation: "Yönetmelik Madde 33'e göre; konusu suç teşkil eden (As.C.K. Md. 41/b) haller haricinde ast, aldığı emri kanun ve nizama uygun bulmasa bile emri yapar ve ondan sonra şikayet eder."
+            },
+            {
+                id: 11,
+                question: "211 sayılı Kanun’a göre; bir asker tarafından başka bir amirden emir alındığında astın yapması gereken ilk işlem nedir?",
+                options: {
+                    A: "Kendi amirine sormadan yeni emri uygular.",
+                    B: "Yeni emri reddeder.",
+                    C: "Durumu mümkünse kendi amirine bildirir; bildiremezse emri yapar ve ilk fırsatta amirine malumat verir.",
+                    D: "Yeni emri yazılı olarak ister.",
+                    E: "İki amiri telefonla görüştürür."
+                },
+                answer: "C",
+                explanation: "Kanun Madde 22’ye göre; kendi amirinden başka bir amirden emir alan ast, mümkünse durumu kendi amirine bildirir. Bildirmeye vakit veya imkan yoksa emri yapar ve ilk fırsatta kendi amirine malumat verir."
+            },
+            {
+                id: 12,
+                question: "Müracaat ve şikayet usulleri ile ilgili aşağıdakilerden hangisi doğrudur?",
+                options: {
+                    A: "Müracaat ve şikayetler toplu olarak yapılabilir.",
+                    B: "Müracaat en yakın amirden başlanarak silsile yoluyla yapılır.",
+                    C: "Şikayet, şikayet edilen amire verilir.",
+                    D: "Şikayet hakkı sadece subaylara tanınmıştır.",
+                    E: "Müracaatlar mutlaka noter kanalıyla yapılmalıdır."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 25’e göre müracaatlar en yakın amirden başlanarak silsile yoluyla yapılır. Şikayetler ise şikayet edilen amir atlanarak bir üst amire yapılır (Md. 27) ve toplu müracaat/şikayet yasaktır."
+            },
+            {
+                id: 13,
+                question: "211 sayılı Kanun Madde 28’e göre, yapılan bir şikayetin neticesi şikayetçiye en geç ne kadar süre içinde bildirilir?",
+                options: {
+                    A: "7 gün",
+                    B: "15 gün",
+                    C: "1 ay",
+                    D: "45 gün",
+                    E: "2 ay"
+                },
+                answer: "C",
+                explanation: "Kanun Madde 28'e göre; şikayetler en kısa zamanda tahkik edilerek karara bağlanır ve neticesi şikayetçiye nihayet bir ay zarfında bildirilir."
+            },
+            {
+                id: 14,
+                question: "Şikayet hakkını kullanırken bir amirine karşı haksız veya yalan isnatta bulunan ya da şikayet usulüne aykırı hareket eden personel hakkında ne yapılır?",
+                options: {
+                    A: "Sadece uyarılır.",
+                    B: "Şikayeti işleme konulmaz ve cezalandırılır.",
+                    C: "Görev yeri değiştirilir.",
+                    D: "Bir üst makama sevk edilir.",
+                    E: "Herhangi bir işlem yapılmaz, şikayet hakkı kutsaldır."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 30 ve 31 uyarınca; usulsüz şikayette bulunan veya şikayet ederken suç/disiplinsizlik işleyen personel hakkında yasal/disiplin işlemi uygulanır."
+            },
+            {
+                id: 15,
+                question: "211 sayılı Kanun’a göre izinli bulunan askeri personel hakkında aşağıdakilerden hangisi yanlıştır?",
+                options: {
+                    A: "İzinli personel üniforma giyebilir.",
+                    B: "İzinli personel bulunduğu yerin garnizon komutanlığına ve merkez komutanlığına tabi değildir.",
+                    C: "İzinli personel ticaret yapamaz.",
+                    D: "İzinli personel siyasi faaliyetlerde bulunamaz.",
+                    E: "İzinli personel de askeri disiplin ve hürmet kurallarına uymak zorundadır."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 33 ve Yönetmelik hükümlerine göre; izinli personel bulunduğu yerin garnizon ve merkez komutanlığı nizamlarına tabidir."
+            },
+            {
+                id: 16,
+                question: "211 sayılı Kanun Madde 34/A’ya göre askeri personel ve askeri öğrencilerin özel mektup ve posta gönderileri ile ilgili aşağıdakilerden hangisi doğrudur?",
+                options: {
+                    A: "Tüm personelin özel mektupları her zaman sansürlenir.",
+                    B: "Sadece erbaş ve erlerin mektupları amir tarafından okunur.",
+                    C: "Özel mektup ve posta gönderileri kural olarak açılamaz ve denetlenemez; ancak sıkıyönetim, seferberlik veya savaş hallerinde belirli şartlarla denetlenebilir.",
+                    D: "Askeri öğrencilerin hiçbir iletişim hakkı yoktur.",
+                    E: "Kargo paketleri hiçbir koşulda aranamaz."
+                },
+                answer: "C",
+                explanation: "211 sayılı Kanun Madde 34/A (güncel düzenleme) uyarınca; personelin haberleşme gizliliği esastır, özel gönderiler açılamaz. Ancak seferberlik, savaş veya kanunda belirtilen istisnai güvenlik hallerinde yetkili makam kararıyla kontrol edilebilir."
+            },
+            {
+                id: 17,
+                question: "211 sayılı Kanun Madde 35’e göre Türk Silahlı Kuvvetlerinin vazifesi aşağıdakilerden hangisidir?",
+                options: {
+                    A: "Sadece sınır güvenliğini sağlamak",
+                    B: "Yurt dışından gelecek tehdit ve tehlikelere karşı Türk vatanını savunmak, caydırıcılık sağlayacak şekilde askeri gücün muhafazasını ve güçlendirilmesini sağlamak, TBMM kararıyla yurt dışında verilen görevleri yapmak ve uluslararası barışın sağlanmasına yardımcı olmak",
+                    C: "İç güvenliği tek başına sağlamak",
+                    D: "Sadece afetlerde yardım faaliyetleri yürütmek",
+                    E: "Ekonomik kalkınmaya destek olmak"
+                },
+                answer: "B",
+                explanation: "Kanun Madde 35 (2013 değişikliği ile güncel hali): TSK'nın vazifesi; yurt dışından gelecek tehdit ve tehlikelere karşı Türk vatanını savunmak, caydırıcılık sağlayacak şekilde askeri gücün muhafazasını ve güçlendirilmesini sağlamak, TBMM kararıyla yurt dışında verilen görevleri yapmak ve uluslararası barışın sağlanmasına yardımcı olmaktır."
+            },
+            {
+                id: 18,
+                question: "211 sayılı Kanun Madde 38’de yer alan Askerlik Yemini’nde aşağıdakilerden hangisi üzerine ant içilir?",
+                options: {
+                    A: "Silah ve bayrak üzerine",
+                    B: "Namus üzerine",
+                    C: "Şeref ve haysiyet üzerine",
+                    D: "Anayasa üzerine",
+                    E: "Vatan toprağı üzerine"
+                },
+                answer: "B",
+                explanation: "Kanun Madde 38'deki yemin metni '...seve seve hayatımı feda eyliyeceğime namusum üzerine andiçerim.' şeklinde sona erer."
+            },
+            {
+                id: 19,
+                question: "211 sayılı Kanun Madde 39’a göre Türk Sancağı ile ilgili aşağıdakilerden hangisi yanlıştır?",
+                options: {
+                    A: "Sancak, Silahlı Kuvvetlerin şeref timsalidir.",
+                    B: "Sancağın muhafazası her askerin namus borcudur.",
+                    C: "Sancak hiçbir sebep ve bahane ile terk olunamaz.",
+                    D: "Sancak, her bölük seviyesindeki birliğe verilir.",
+                    E: "Sancağa karşı selam durulur."
+                },
+                answer: "D",
+                explanation: "Sancak her bölüğe verilmez; alay (ve eşiti birlik) ve Cumhurbaşkanınca uygun görülen komutanlıklara verilir."
+            },
+            {
+                id: 20,
+                question: "211 sayılı Kanun Madde 43’e göre TSK mensuplarının siyasi faaliyetleri ve dernek üyelikleri ile ilgili aşağıdakilerden hangisi doğrudur?",
+                options: {
+                    A: "Siyasi partilere üye olabilirler ancak yönetici olamazlar.",
+                    B: "Siyasi partilere giremezler, siyasi toplantılara katılamazlar ve siyasi maksatla nutuk söyleyemezler.",
+                    C: "Emekli olmalarına 1 yıl kala siyasi partiye kaydolabilirler.",
+                    D: "Mesai saatleri dışında siyasi gösterilere sivil kıyafetle katılabilirler.",
+                    E: "Milli Savunma Bakanlığının izni olmadan hiçbir spor kulübüne üye olamazlar."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 43'e göre; TSK mensupları siyasi partilere giremezler, siyasi toplantı ve gösterilere katılamazlar, siyasi maksatla nutuk söyleyemez ve makale yazamazlar. (Not: Spor kulüplerine üye olabilirler ancak yönetim/denetim kurullarında görev alamazlar.)"
+            },
+            {
+                id: 21,
+                question: "TSK İç Hizmet Yönetmeliği’ne göre selamlama esasları ile ilgili aşağıdakilerden hangisi yanlıştır?",
+                options: {
+                    A: "Ast üstü, küçük büyüğü selamlar.",
+                    B: "Eşit rütbeliler birbirini aynı anda selamlar.",
+                    C: "Cenaze geçerken selam durulur.",
+                    D: "Baş açıkken (şapkasız) hiçbir surette selam verilmez.",
+                    E: "İstiklal Marşı çalınırken veya söylenirken cephe alınarak selam durulur."
+                },
+                answer: "D",
+                explanation: "Yönetmelik selamlama esaslarına göre; baş açıkken veya kapalı mekanlarda baş işareti (cepheden bakış ve baş eğme) ile selam verilir."
+            },
+            {
+                id: 22,
+                question: "211 sayılı Kanun Madde 45’e göre 'Garnizon' nasıl tanımlanır?",
+                options: {
+                    A: "Sadece kışla sınırları içindeki alandır.",
+                    B: "İçinde ve civarında yerleşmiş kıta veya askeri kurum bulunan şehir ve kasabalardır.",
+                    C: "Sadece sınır karakollarının bulunduğu bölgedir.",
+                    D: "Tugay ve üstü birliklerin konuşlandığı illerdir.",
+                    E: "Askeri lojmanların bulunduğu mahallelerdir."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 45’e göre; 'İçinde ve civarında yerleşmiş kıta veya askeri kurum bulunan şehir ve kasabalara garnizon denir.'"
+            },
+            {
+                id: 23,
+                question: "Garnizon Komutanı’nın belirlenmesi ile ilgili kural aşağıdakilerden hangisidir?",
+                options: {
+                    A: "Garnizondaki en genç subay garnizon komutanıdır.",
+                    B: "Garnizondaki kıta veya askeri kurumların en büyük rütbeli ve kıdemli komutanı veya amiri garnizon komutanıdır.",
+                    C: "Garnizon komutanını her zaman vali atar.",
+                    D: "Merkez komutanı her zaman garnizon komutanıdır.",
+                    E: "Garnizon komutanı seçimle belirlenir."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 46'ya göre; garnizondaki kıta veya askeri kurumların en büyük rütbeli ve kıdemli komutanı veya amiri (istisnalar saklı kalmak üzere) garnizon komutanıdır."
+            },
+            {
+                id: 24,
+                question: "211 sayılı Kanun’a göre 'Kışla' aşağıdakilerden hangisini ifade eder?",
+                options: {
+                    A: "Askerlerin geçici olarak çadırlarda konakladığı yerdir.",
+                    B: "Askerlerin barındırıldığı ve hizmet gördüğü tek bir bina veya toplu halde bulunan muhtelif binalar ile müştemilatıdır.",
+                    C: "Sadece eğitim alanlarıdır.",
+                    D: "Sadece karargâh binalarıdır.",
+                    E: "Tatbikat bölgeleridir."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 51'e göre; askerlerin barındırıldığı ve hizmet gördüğü tek bir bina veya toplu halde bulunan muhtelif binalar ile müştemilatına kışla denir. (Çadır veya barakalarda toplu konaklamaya 'Ordugah', meskun yerlerdeki konaklamaya 'Konak' denir.)"
+            },
+            {
+                id: 25,
+                question: "Kışla içinde birden fazla kıta veya askeri kurum bulunuyorsa 'Kışla Komutanı' kimdir?",
+                options: {
+                    A: "Kışladaki en kıdemli astsubay",
+                    B: "Nöbetçi amiri",
+                    C: "Kışladaki kıta veya kurumların en büyük rütbeli ve kıdemli komutanı veya amiri",
+                    D: "İdari işler subayı",
+                    E: "Merkez komutanı"
+                },
+                answer: "C",
+                explanation: "Kanun Madde 52'ye göre; kışlada birden fazla kıta veya kurum varsa, bunların en büyük rütbeli ve kıdemli komutanı veya amiri kışla komutanıdır."
+            },
+            {
+                id: 26,
+                question: "211 sayılı Kanun Madde 55’e göre 'Yoklama'nın temel amacı nedir?",
+                options: {
+                    A: "Sadece sabah sporuna katılımı ölçmek",
+                    B: "Kıta ve askeri kurumların mevcudunu, sıhhi ve maddi durumlarını anlamak",
+                    C: "Personelin izin günlerini hesaplamak",
+                    D: "Yemekhane istihkakını belirlemek",
+                    E: "Nöbet listesini hazırlamak"
+                },
+                answer: "B",
+                explanation: "Kanun Madde 55’e göre; kıta ve askeri kurumların mevcudunu, sıhhi ve maddi durumlarını anlamak için yoklama yapılır."
+            },
+            {
+                id: 27,
+                question: "211 sayılı Kanun Madde 56/A uyarınca askeri mahallerde 'Önleme Araması' emrini vermeye yetkili makam aşağıdakilerden hangisidir?",
+                options: {
+                    A: "Sadece Cumhuriyet Savcısı",
+                    B: "Nöbetçi onbaşısı",
+                    C: "Askeri mahallerde tehlikenin veya suç işlenmesinin önlenmesi amacıyla usulüne göre yetkili kılınan askeri amir veya hakim kararı",
+                    D: "Belediye zabıtası",
+                    E: "Sadece Genelkurmay Başkanı"
+                },
+                answer: "C",
+                explanation: "Madde 56/A'ya göre; askeri mahallerde tehlikenin veya suç işlenmesinin önlenmesi amacıyla hakim kararıyla veya gecikmesinde sakınca bulunan hallerde yetkili askeri amirin yazılı emriyle önleme araması yapılabilir."
+            },
+            {
+                id: 28,
+                question: "211 sayılı Kanun’a göre 'Nöbet' kavramının tanımı aşağıdakilerden hangisidir?",
+                options: {
+                    A: "Sadece gece kapıda beklemektir.",
+                    B: "Askerlikte müşterek hizmetlerin yapılmasını ve devamını sağlamak maksadıyla bu hizmetlerin belli bir sıra ve süre ile subay, askeri memur, astsubay, askeri öğrenci, erbaş ve erler ile sivil personel tarafından yerine getirilmesidir.",
+                    C: "Sadece erbaş ve erlerin yaptığı koruma görevidir.",
+                    D: "Hafta sonu kışlada kalma cezasıdır.",
+                    E: "Sadece devriye gezme faaliyetidir."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 76'ya göre nöbet; müşterek hizmetlerin yapılmasını ve devamını sağlamak maksadıyla bu hizmetlerin belli bir sıra ve süre ile personel tarafından yerine getirilmesidir."
+            },
+            {
+                id: 29,
+                question: "Nöbet hizmetleri ile ilgili aşağıdakilerden hangisi yanlıştır?",
+                options: {
+                    A: "Nöbetçi, nöbeti süresince görevi başından ayrılamaz.",
+                    B: "Nöbetçi, nöbetine ait olmayan işlerle meşgul olamaz.",
+                    C: "Nöbetçi, kendisini nöbete sokan amirden başkasından emir almaz (istisnalar hariç).",
+                    D: "Nöbetçi uyuyabilir veya oturarak dinlenebilir.",
+                    E: "Nöbet süresi kanun ve yönetmeliklerde belirlenen esaslara göre düzenlenir."
+                },
+                answer: "D",
+                explanation: "Kanun Madde 77 ve Yönetmelik hükümlerine göre; nöbetçi görev başında uyuyamaz, oturamaz (talimatında aksine hüküm yoksa) ve nöbet yerini terk edemez."
+            },
+            {
+                id: 30,
+                question: "211 sayılı Kanun’a göre 'Karakol' aşağıdakilerden hangisidir?",
+                options: {
+                    A: "Sadece polis merkezleridir.",
+                    B: "Emniyet, muhafaza, disiplin ve gözetleme maksatlarıyla konulan silahlı bir kısım askerdir.",
+                    C: "Sadece sınır boylarındaki binalardır.",
+                    D: "Tek bir nöbetçiden oluşan noktadır.",
+                    E: "Lojman girişindeki danışmadır."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 78’e göre; emniyet, muhafaza, disiplin ve gözetleme maksatlarıyla konulan silahlı bir kısım askere 'Karakol', bunlardan hizmet için çıkarılan tek veya çift erlere ise 'Karakol Nöbetçisi' denir."
+            },
+            {
+                id: 31,
+                question: "Karakol, karakol nöbetçisi ve devriyelerin 'Muvakkat Yakalama' (Geçici Yakalama) yetkisi ile ilgili aşağıdakilerden hangisi doğrudur?",
+                options: {
+                    A: "Hiçbir koşulda kimseyi yakalayamazlar.",
+                    B: "Sadece subayları yakalayabilirler.",
+                    C: "Görev alanları içinde suç işlerken yakalanan veya kendilerine tecavüz eden şahısları (asker veya sivil) geçici olarak yakalayabilirler.",
+                    D: "Yakaladıkları kişileri 1 hafta boyunca nezarette tutabilirler.",
+                    E: "Sadece gece saatlerinde yakalama yapabilirler."
+                },
+                answer: "C",
+                explanation: "Kanun Madde 80 uyarınca; karakol, nöbetçi ve devriyeler görevlerini yaparken kendilerine tecavüz edenleri, suç işlerken rastladıkları kişileri veya kaçakları geçici olarak yakalayıp derhal yetkili makamlara teslim ederler."
+            },
+            {
+                id: 32,
+                question: "211 sayılı Kanun Madde 83’e göre 'Hazır Kıta'nın kuruluş amacı nedir?",
+                options: {
+                    A: "Resmi törenlerde yürüyüş yapmak",
+                    B: "Garnizonlarda, kışlalarda veya kıtalarda ani olarak zuhur edecek hizmet ve vazifeleri hemen yapmak üzere daima harekete hazır bulundurulan silahlı kıtadır.",
+                    C: "Yemekhane ve temizlik işlerini yürütmek",
+                    D: "Terhis olacak personeli uğurlamak",
+                    E: "Spor müsabakalarına katılmak"
+                },
+                answer: "B",
+                explanation: "Kanun Madde 83'e göre; ani olarak zuhur edecek hizmet ve vazifeleri hemen yapmak üzere daima harekete hazır bulundurulan silahlı kıtaya 'Hazır Kıta' denir."
+            },
+            {
+                id: 33,
+                question: "211 sayılı Kanun Madde 87’ye göre askerlerin silah kullanma yetkisi ile ilgili aşağıdakilerden hangisi yanlıştır?",
+                options: {
+                    A: "Kendisine veya korumakla yükümlü olduğu yere/şahsa yapılan saldırıyı başka türlü defetme imkanı yoksa silah kullanabilir.",
+                    B: "Teslim ol emrine itaat edilmemesi ve direnişin kırılamaması halinde önce havaya ihtar ateşi açılır.",
+                    C: "Silah kullanmada asıl amaç saldırganı öldürmektir.",
+                    D: "Mümkün olduğu kadar saldırganı yaralayarak etkisiz hale getirmek esastır.",
+                    E: "Silah kullanma şartları doğduğunda tereddüt edilmeden yetki kullanılır."
+                },
+                answer: "C",
+                explanation: "Kanun Madde 87 ve 88 uyarınca; silah kullanmada amaç öldürmek değil, saldırıyı defetmek ve saldırganı etkisiz hale getirmektir. Mümkün mertebe yaralayarak yakalamak esastır."
+            },
+            {
+                id: 34,
+                question: "Askeri İnzibat kuvvetlerinin görev ve yetkileri ile ilgili aşağıdakilerden hangisi yanlıştır?",
+                options: {
+                    A: "Garnizon dahilinde askeri disiplini ve askeri inzibatı sağlamakla görevlidirler.",
+                    B: "Askeri personel üzerinde kimlik kontrolü yapabilirler.",
+                    C: "Sivil vatandaşlar üzerinde genel kolluk gibi her türlü adli soruşturma yetkisine sahiptirler.",
+                    D: "Askeri trafik düzenini denetlerler.",
+                    E: "Garnizon komutanına bağlı olarak görev yaparlar."
+                },
+                answer: "C",
+                explanation: "Kanun Madde 91-97 uyarınca Askeri İnzibat, askeri disiplin ve nizamı sağlamakla görevli askeri kolluktur; sivil vatandaşlar üzerinde genel kolluk (polis/jandarma) yetkisine sahip değildir."
+            },
+            {
+                id: 35,
+                question: "211 sayılı Kanun Madde 98’e göre Orduevleri ve Askeri Gazinoların kuruluş amacı aşağıdakilerden hangisidir?",
+                options: {
+                    A: "Ticari kar elde etmek",
+                    B: "TSK personelinin mesleki, sosyal ve kültürel ihtiyaçlarını karşılamak ve moralini yükseltmek",
+                    C: "Sadece emekli personele konaklama sağlamak",
+                    D: "Halka açık otel işletmeciliği yapmak",
+                    E: "Sadece resmi devlet törenlerini düzenlemek"
+                },
+                answer: "B",
+                explanation: "Kanun Madde 98’e göre orduevleri, askeri gazinolar ve sosyal tesisler; personelin mesleki, sosyal ve kültürel ihtiyaçlarını karşılamak amacıyla kurulur."
+            },
+            {
+                id: 36,
+                question: "211 sayılı Kanun Madde 112’ye göre 'Tabii Afetlerde Yardım' ile ilgili aşağıdakilerden hangisi doğrudur?",
+                options: {
+                    A: "Askeri birlikler afetlerde sadece Genelkurmay Başkanının emriyle hareket eder, hiçbir durumda kendiliğinden yardım edemez.",
+                    B: "Yangın, yer sarsıntısı, su basması gibi tabii afetlerde askeri birlikler en büyük mülki amirin talebi üzerine veya acil hallerde kendiliğinden yardıma koşar.",
+                    C: "Afet yardımı sadece istihkam sınıfının görevidir.",
+                    D: "Afet bölgesinde askeri personel mülki amire bilgi vermez.",
+                    E: "Sadece mesai saatleri içinde yardım yapılır."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 112'ye göre; tabii afetlerde en büyük mülki amirin talebi üzerine veya gecikmesinde telafisi imkansız zarar doğacak acil hallerde birlik komutanları kendiliğinden yardıma koşar ve durumu üstlerine bildirir."
+            },
+            {
+                id: 37,
+                question: "211 sayılı Kanun Madde 115’e göre Türk Silahlı Kuvvetlerinde çalışan sivil personel (memur, işçi vb.) hakkında aşağıdakilerden hangisi doğrudur?",
+                options: {
+                    A: "Sivil personel hiçbir askeri amire karşı ast durumunda değildir.",
+                    B: "Amir vazifesi alan sivil personel, maiyetindeki askeri ve sivil personele hizmetin icabettirdiği emirleri verebilir ancak ceza verme salahiyeti yoktur.",
+                    C: "Sivil personel üniforma giymek zorundadır.",
+                    D: "Sivil personel nöbet hizmetlerinden tamamen muaftır.",
+                    E: "Sivil personel 211 sayılı Kanun'un hiçbir maddesine tabi değildir."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 115’e göre; TSK'da çalışan sivil personel emrinde çalıştıkları askeri amirlere karşı ast durumundadır. Amir vazifesi alan sivil personel maiyetine hizmet emri verebilir ancak disiplin cezası verme yetkisi yoktur."
+            },
+            {
+                id: 38,
+                question: "TSK İç Hizmet Yönetmeliği’ne göre 'Günlük Emir' aşağıdakilerden hangisini kapsar?",
+                options: {
+                    A: "Sadece yıllık izin planlarını",
+                    B: "Kıta veya kurumun 24 saatlik hizmet, nöbet, eğitim ve idari işlerini düzenleyen emirdir.",
+                    C: "Sadece Cumhurbaşkanlığı kararnamelerini",
+                    D: "Sadece terfi listelerini",
+                    E: "Sadece savaş planlarını"
+                },
+                answer: "B",
+                explanation: "TSK İç Hizmet Yönetmeliği’ne göre; birlik veya kurumun günlük hizmetlerini, nöbetçilerini, eğitim ve idari hususlarını bildiren ve her gün yayımlanan emre 'Günlük Emir' denir."
+            },
+            {
+                id: 39,
+                question: "TSK İç Hizmet Yönetmeliği’ne göre bir birliğe yeni katılan personelin yapması gereken ilk işlem nedir?",
+                options: {
+                    A: "Doğrudan yatakhaneye gidip dinlenmek",
+                    B: "Katılışını en yakın amirinden başlayarak silsile yoluyla birlik komutanına arz etmek",
+                    C: "3 gün izin kullanmak",
+                    D: "Garnizon komutanını ziyaret etmek",
+                    E: "Doğrudan nöbet yazılmak"
+                },
+                answer: "B",
+                explanation: "Yönetmelik esaslarına göre birliğe yeni katılan personel, usulüne uygun kıyafetle en yakın amirinden başlayarak silsile yoluyla komutanına katılışını arz eder."
+            },
+            {
+                id: 40,
+                question: "TSK İç Hizmet Yönetmeliği’ne göre 'Devamlı Talimat' ne demektir?",
+                options: {
+                    A: "Sadece bir defaya mahsus verilen sözlü emirdir.",
+                    B: "Hizmetlerin aksamadan ve standart şekilde yürütülmesi için komutanlıkça yayımlanan ve yürürlükten kaldırılmadıkça geçerli olan yazılı talimatlardır.",
+                    C: "Sadece nöbetçi kulübelerinde asılı duran telefon listesidir.",
+                    D: "Sadece tatbikatlarda uygulanan kurallardır.",
+                    E: "Haftalık yemek listesidir."
+                },
+                answer: "B",
+                explanation: "Yönetmelik uyarınca; hizmetlerin sürekli ve standart yürütülmesi amacıyla hazırlanan, değişmedikçe geçerliliğini koruyan yazılı kurallara 'Devamlı Talimat' denir."
+            },
+            {
+                id: 41,
+                question: "TSK İç Hizmet Kanunu’na göre 'Onbaşı' ve 'Çavuş' rütbeleri hangi statü altında sınıflandırılır?",
+                options: {
+                    A: "Astsubay",
+                    B: "Er",
+                    C: "Erbaş",
+                    D: "Askeri Memur",
+                    E: "Uzman Subay"
+                },
+                answer: "C",
+                explanation: "211 sayılı Kanun Madde 3'e göre Onbaşı ve Çavuş rütbeleri 'Erbaşlar' statüsündedir."
+            },
+            {
+                id: 42,
+                question: "TSK İç Hizmet Kanunu Madde 74 ve 75’e göre rütbe sahiplerinin vazifeleri ile ilgili aşağıdakilerden hangisi doğrudur?",
+                options: {
+                    A: "Rütbe büyüdükçe sorumluluk azalır.",
+                    B: "Her rütbe sahibi, maiyetinin eğitiminden, disiplininden, sağlığından ve her türlü ihtiyacından sorumludur.",
+                    C: "Astsubayların erbaş ve erlere emir verme yetkisi yoktur.",
+                    D: "Onbaşı sadece kendi eşyasından sorumludur.",
+                    E: "Subaylar sadece idari işlerle ilgilenir, eğitimle ilgilenmez."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 74 ve 75’e göre her rütbe sahibi (onbaşıdan mareşale kadar), komuta ve yönetimi altındaki personelin disiplin, eğitim, sağlık ve moralinden sorumludur."
+            },
+            {
+                id: 43,
+                question: "211 sayılı Kanun’a göre 'Büyük Amiral' rütbesi kara ve hava kuvvetlerindeki hangi rütbenin karşılığıdır?",
+                options: {
+                    A: "Orgeneral",
+                    B: "Korgeneral",
+                    C: "Mareşal",
+                    D: "Tümgeneral",
+                    E: "Tuğgeneral"
+                },
+                answer: "C",
+                explanation: "Kanun Madde 3'e göre Deniz Kuvvetlerindeki 'Büyük Amiral' rütbesi, Kara ve Hava Kuvvetlerindeki 'Mareşal' rütbesinin muadilidir."
+            },
+            {
+                id: 44,
+                question: "TSK İç Hizmet Kanunu’na göre sağlık işleri kapsamında erbaş ve erlerin muayene ve tedavileri ile ilgili aşağıdakilerden hangisi doğrudur?",
+                options: {
+                    A: "Hastalanan erbaş ve erler ancak hafta sonu doktora çıkabilir.",
+                    B: "Hastalanan personel durumunu derhal en yakın amirine bildirir ve viziteye çıkarılır.",
+                    C: "Erbaş ve erler kendi imkanlarıyla özel hastanelere gidip fatura getirebilir.",
+                    D: "Sağlık durumu nöbete engel olsa dahi viziteye çıkılmaz.",
+                    E: "Komutan, doktorun verdiği istirahat kararını keyfi olarak iptal edebilir."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 57 ve devamı ile Yönetmelik hükümlerine göre; hastalanan personel durumu derhal amirine bildirir ve tabip muayenesine (viziteye) sevk edilir."
+            },
+            {
+                id: 45,
+                question: "TSK İç Hizmet Yönetmeliği’ne göre askeri binalarda ve kışlalarda Türk Bayrağı’nın çekilmesi ve indirilmesi ile ilgili aşağıdakilerden hangisi doğrudur?",
+                options: {
+                    A: "Bayrak sadece milli bayramlarda çekilir.",
+                    B: "Bayrak her sabah güneş doğarken çekilir, güneş batarken indirilir (sürekli çekili kalması gereken yerler hariç) ve törenle selamlanır.",
+                    C: "Bayrak yağmurlu havalarda hiç çekilmez.",
+                    D: "Bayrağı sadece nöbetçi subayı indirebilir.",
+                    E: "Bayrak çekilirken selam durulmasına gerek yoktur."
+                },
+                answer: "B",
+                explanation: "Yönetmelik ve Türk Bayrağı Kanunu esaslarına göre; kışla ve karargahlarda bayrak çekme ve indirme usulüne uygun şekilde törenle ve selamlanarak icra edilir."
+            },
+            {
+                id: 46,
+                question: "211 sayılı Kanun’a göre 'Askeri Öğrenci' tanımı aşağıdakilerden hangisidir?",
+                options: {
+                    A: "Askerlik şubesine kaydını yaptıran her lise öğrencisi",
+                    B: "Subay veya astsubay yetiştirilmek üzere askeri okullarda veya nam ve hesabına sivil yükseköğretim kurumlarında öğrenim gören öğrenciler",
+                    C: "Sadece yedek subay adayları",
+                    D: "Acemi birliğindeki erler",
+                    E: "Askeri liselerden mezun olup sivil üniversiteye gidenler"
+                },
+                answer: "B",
+                explanation: "Kanun Madde 3 ve 113 uyarınca; subay veya astsubay yetiştirilmek üzere öğrenim gören askeri okul öğrencileri ile TSK nam ve hesabına fakülte/yüksekokullarda okuyan öğrenciler askeri öğrencidir."
+            },
+            {
+                id: 47,
+                question: "TSK İç Hizmet Kanunu’na göre 'Mükafat ve Ceza' yetkisi ile ilgili aşağıdakilerden hangisi doğrudur?",
+                options: {
+                    A: "Her üst, tanımadığı her asta doğrudan disiplin cezası verebilir.",
+                    B: "Disiplin cezası ve mükafat verme yetkisi sadece disiplin amiri sıfatını haiz amirlere aittir.",
+                    C: "Nöbetçi onbaşısı erlere oda hapsi verebilir.",
+                    D: "Ceza vermeden önce personelin savunmasının alınmasına gerek yoktur.",
+                    E: "Mükafat sadece terfi şeklinde verilir."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 32 ve 6413 sayılı TSK Disiplin Kanunu uyarınca; disiplin cezası ve ödül verme yetkisi kanunla belirlenen disiplin amirlerine aittir."
+            },
+            {
+                id: 48,
+                question: "TSK İç Hizmet Yönetmeliği’ne göre kıyafet ve görünüm kuralları ile ilgili aşağıdakilerden hangisi yanlıştır?",
+                options: {
+                    A: "Üniforma temiz, ütülü ve nizami olmalıdır.",
+                    B: "Üniforma üzerine kanun ve yönetmeliklerde belirtilmeyen rozet, işaret veya süs takılamaz.",
+                    C: "Resmi kıyafetle umuma açık yerlerde askeri vakara yakışmayan davranışlarda bulunulamaz.",
+                    D: "Personel görev esnasında kendi isteğine göre sivil kıyafetle üniformayı karıştırarak giyebilir.",
+                    E: "Saç, sakal ve tırnak bakımı yönetmelikte belirtilen ölçülere uygun olmalıdır."
+                },
+                answer: "D",
+                explanation: "Kanun Madde 34 ve Kıyafet Yönetmeliği uyarınca; resmi üniforma ile sivil kıyafet parçaları birbirine karıştırılarak giyilemez."
+            },
+            {
+                id: 49,
+                question: "211 sayılı Kanun Madde 110’a göre 'Merasim' (Tören) hizmetleri ile ilgili aşağıdakilerden hangisi doğrudur?",
+                options: {
+                    A: "Merasim kıtaları sadece düğünlerde görevlendirilir.",
+                    B: "Merasimler, TSK Merasim Talimnamesi ve ilgili mevzuat hükümlerine göre garnizon komutanlıklarınca düzenlenir.",
+                    C: "Merasimlerde silah taşınması kesinlikle yasaktır.",
+                    D: "Merasimlere sadece erler katılır.",
+                    E: "Merasim düzenleme yetkisi belediyelere aittir."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 110'a göre; resmi günlerde, devlet büyüklerinin karşılanmasında veya askeri cenazelerde yapılacak merasimler ilgili talimname ve mevzuata göre icra edilir."
+            },
+            {
+                id: 50,
+                question: "211 sayılı Kanun Madde 111’e göre 'Harp Esirleri ve Mülteciler' hakkında ilk yapılacak işlem nedir?",
+                options: {
+                    A: "Esirler birlik komutanının özel hizmetinde çalıştırılır.",
+                    B: "Harp esirleri ve mülteciler uluslararası hukuk ve talimatlara uygun olarak silahsızlandırılır, insanlık onuruna yakışır muamele görür ve en kısa sürede yetkili makamlara teslim edilir.",
+                    C: "Esirlerin şahsi eşyalarına komutan el koyar.",
+                    D: "Mülteciler doğrudan nöbet hizmetine verilir.",
+                    E: "Esirler hakkında hiçbir kayıt tutulmaz."
+                },
+                answer: "B",
+                explanation: "Kanun Madde 111’e göre; harp esirleri ve mülteciler uluslararası sözleşmeler ve talimatlar gereğince silahsızlandırılır, gerekli emniyet tedbirleri alınarak insani muamele ile ilgili makamlara sevk edilir."
+            }
+        ];
+
+        // LocalStorage Anahtarları
+        const STORAGE_KEY_STATS = 'askeri_mevzuat_stats_v1';
+        const STORAGE_KEY_THEME = 'askeri_mevzuat_theme_v1';
+
+        // Uygulama Durumu (State)
+        let savedStats = loadStats(); // { [questionId]: 'correct' | 'wrong' }
+        let currentSessionQuestions = [];
+        let currentIndex = 0;
+        let sessionAnswers = {}; // { [questionId]: selectedOptionLetter }
+        let currentMode = 'sequential';
+
+        // İstatistikleri Yükle
+        function loadStats() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_STATS);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        // İstatistikleri Kaydet
+        function saveStats() {
+            try {
+                localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(savedStats));
+            } catch (e) {
+                console.warn('localStorage kaydedilemedi:', e);
+            }
+        }
+
+        // Tema Başlatma & Değiştirme
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem(STORAGE_KEY_THEME, 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem(STORAGE_KEY_THEME, 'dark');
+            }
+        }
+
+        // Ana Ekran İstatistiklerini Güncelle
+        function updateDashboard() {
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            questionsData.forEach(q => {
+                if (savedStats[q.id] === 'correct') correctCount++;
+                else if (savedStats[q.id] === 'wrong') wrongCount++;
+            });
+
+            const total = questionsData.length;
+            const answered = correctCount + wrongCount;
+            const remaining = total - answered;
+            const percent = Math.round((answered / total) * 100);
+
+            document.getElementById('statCorrect').textContent = correctCount;
+            document.getElementById('statWrong').textContent = wrongCount;
+            document.getElementById('statRemaining').textContent = remaining;
+            document.getElementById('statPercent').textContent = `%${percent}`;
+            document.getElementById('homeProgressBar').style.width = `${percent}%`;
+
+            // Yanlışlarım Butonu
+            const wrongBadge = document.getElementById('wrongBadgeCount');
+            const wrongBtn = document.getElementById('wrongModeBtn');
+            wrongBadge.textContent = wrongCount;
+            wrongBtn.disabled = wrongCount === 0;
+        }
+
+        // Ekran Geçişleri
+        function showScreen(screenId) {
+            document.getElementById('homeScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('headerProgressContainer').classList.add('hidden');
+
+            document.getElementById(screenId).classList.remove('hidden');
+            if (screenId === 'quizScreen') {
+                document.getElementById('headerProgressContainer').classList.remove('hidden');
+            }
+        }
+
+        function goHome() {
+            updateDashboard();
+            showScreen('homeScreen');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Quiz Başlat
+        function startQuiz(mode) {
+            currentMode = mode;
+            sessionAnswers = {};
+            currentIndex = 0;
+
+            if (mode === 'sequential') {
+                currentSessionQuestions = [...questionsData];
+                document.getElementById('modeBadge').textContent = 'Sırayla';
+            } else if (mode === 'random') {
+                currentSessionQuestions = [...questionsData].sort(() => Math.random() - 0.5);
+                document.getElementById('modeBadge').textContent = 'Karışık';
+            } else if (mode === 'wrong') {
+                currentSessionQuestions = questionsData.filter(q => savedStats[q.id] === 'wrong');
+                document.getElementById('modeBadge').textContent = 'Yanlışlarım';
+                if (currentSessionQuestions.length === 0) {
+                    goHome();
+                    return;
+                }
+            }
+
+            showScreen('quizScreen');
+            renderQuestion();
+        }
+
+        // Soruyu Ekrana Çiz
+        function renderQuestion() {
+            const q = currentSessionQuestions[currentIndex];
+            const total = currentSessionQuestions.length;
+
+            // Sayaç & İlerleme Çubuğu
+            document.getElementById('questionCounter').textContent = `Soru ${currentIndex + 1} / ${total}`;
+            const progress = ((currentIndex + 1) / total) * 100;
+            document.getElementById('headerProgressBar').style.width = `${progress}%`;
+
+            // Soru Metni
+            const qCard = document.getElementById('questionCard');
+            qCard.classList.remove('fade-in');
+            void qCard.offsetWidth; // reflow
+            qCard.classList.add('fade-in');
+            document.getElementById('questionText').textContent = q.question;
+
+            // Şıklar
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            const selectedLetter = sessionAnswers[q.id] || null;
+            const isAnswered = selectedLetter !== null;
+
+            Object.entries(q.options).forEach(([letter, text]) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+
+                // Temel stil
+                let classes = 'w-full text-left p-4 rounded-2xl border-2 transition-all duration-150 flex items-start gap-3.5 ';
+                let badgeClasses = 'w-8 h-8 rounded-xl shrink-0 flex items-center justify-center font-bold text-sm transition-colors ';
+
+                if (!isAnswered) {
+                    classes += 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 active:scale-[0.99] cursor-pointer';
+                    badgeClasses += 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+                } else {
+                    btn.disabled = true;
+                    if (letter === q.answer) {
+                        // Doğru Şık
+                        classes += 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-100';
+                        badgeClasses += 'bg-emerald-500 text-white';
+                    } else if (letter === selectedLetter && letter !== q.answer) {
+                        // Yanlış Seçilen Şık
+                        classes += 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-100';
+                        badgeClasses += 'bg-rose-500 text-white';
+                    } else {
+                        // Diğer Pasif Şıklar
+                        classes += 'bg-white/60 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-800/70 opacity-60';
+                        badgeClasses += 'bg-slate-100 dark:bg-slate-800 text-slate-500';
+                    }
+                }
+
+                btn.className = classes;
+                btn.innerHTML = `
+                    <span class="${badgeClasses}">${letter}</span>
+                    <span class="text-sm sm:text-base leading-snug pt-1 font-medium">${text}</span>
+                `;
+
+                if (!isAnswered) {
+                    btn.onclick = () => selectOption(letter);
+                }
+
+                container.appendChild(btn);
+            });
+
+            // Açıklama / İpucu Kutusu
+            const expBox = document.getElementById('explanationBox');
+            const expIcon = document.getElementById('explanationIcon');
+            const expTitle = document.getElementById('explanationTitle');
+            const expText = document.getElementById('explanationText');
+
+            if (isAnswered) {
+                const isCorrect = selectedLetter === q.answer;
+                expBox.classList.remove('hidden', 'bg-emerald-50', 'dark:bg-emerald-950/30', 'border-emerald-200', 'dark:border-emerald-900', 'bg-rose-50', 'dark:bg-rose-950/30', 'border-rose-200', 'dark:border-rose-900');
+
+                if (isCorrect) {
+                    expBox.classList.add('bg-emerald-50', 'dark:bg-emerald-950/30', 'border-emerald-200', 'dark:border-emerald-900');
+                    expTitle.className = 'text-sm font-bold mb-1 text-emerald-700 dark:text-emerald-400';
+                    expTitle.textContent = 'Doğru Cevap! • Mevzuat Dayanağı';
+                    expIcon.innerHTML = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+                } else {
+                    expBox.classList.add('bg-rose-50', 'dark:bg-rose-950/30', 'border-rose-200', 'dark:border-rose-900');
+                    expTitle.className = 'text-sm font-bold mb-1 text-rose-700 dark:text-rose-400';
+                    expTitle.textContent = `Yanlış Cevap (Doğrusu: ${q.answer}) • Mevzuat Dayanağı`;
+                    expIcon.innerHTML = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+                }
+                expText.textContent = q.explanation;
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            // Alt Butonlar
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            const nextBtnText = document.getElementById('nextBtnText');
+            if (currentIndex === total - 1) {
+                nextBtnText.textContent = 'Testi Bitir';
+            } else {
+                nextBtnText.textContent = 'Sonraki Soru';
+            }
+        }
+
+        // Şık Seçimi
+        function selectOption(letter) {
+            const q = currentSessionQuestions[currentIndex];
+            if (sessionAnswers[q.id]) return;
+
+            sessionAnswers[q.id] = letter;
+
+            // Doğru/Yanlış Kaydet
+            if (letter === q.answer) {
+                savedStats[q.id] = 'correct';
+            } else {
+                savedStats[q.id] = 'wrong';
+            }
+            saveStats();
+            renderQuestion();
+        }
+
+        // Önceki / Sonraki Soru
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < currentSessionQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showResults();
+            }
+        }
+
+        // Sonuç Ekranı
+        function showResults() {
+            let correct = 0;
+            let wrong = 0;
+            let wrongInSession = 0;
+
+            currentSessionQuestions.forEach(q => {
+                const ans = sessionAnswers[q.id];
+                if (ans === q.answer) {
+                    correct++;
+                } else {
+                    wrong++;
+                    if (savedStats[q.id] === 'wrong') wrongInSession++;
+                }
+            });
+
+            const total = currentSessionQuestions.length;
+            const percent = Math.round((correct / total) * 100);
+
+            document.getElementById('resultPercent').textContent = `%${percent}`;
+            document.getElementById('resultCorrect').textContent = correct;
+            document.getElementById('resultWrong').textContent = wrong;
+
+            const subtitle = document.getElementById('resultSubtitle');
+            if (percent >= 85) subtitle.textContent = 'Mükemmel! Sınava hazırsın.';
+            else if (percent >= 65) subtitle.textContent = 'Gayet iyi! Biraz daha tekrar ile eksiklerini kapatabilirsin.';
+            else subtitle.textContent = 'Yanlışlarını tekrar çözerek mevzuatı pekiştirebilirsin.';
+
+            const retryBtn = document.getElementById('retryWrongBtn');
+            const totalWrongNow = questionsData.filter(q => savedStats[q.id] === 'wrong').length;
+            if (totalWrongNow > 0) {
+                retryBtn.classList.remove('hidden');
+                retryBtn.textContent = `Yanlışları Tekrar Çöz (${totalWrongNow})`;
+            } else {
+                retryBtn.classList.add('hidden');
+            }
+
+            showScreen('resultScreen');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Sıfırlama Modal İşlemleri
+        function openResetModal() {
+            document.getElementById('resetModal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetModal').classList.add('hidden');
+        }
+
+        function confirmReset() {
+            savedStats = {};
+            saveStats();
+            closeResetModal();
+            updateDashboard();
+        }
+
+        // Uygulamayı Başlat
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            updateDashboard();
+        });
+    </script>
+</body>
+</html>
